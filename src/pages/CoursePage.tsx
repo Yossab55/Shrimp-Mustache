@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -30,6 +30,8 @@ export const CoursePage: React.FC = () => {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [activeSectionId, setActiveSectionId] = useState<string>('');
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const desktopTocButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const desktopTocNavRef = useRef<HTMLElement | null>(null);
 
   const BackArrow = isRtl ? ArrowRight : ArrowLeft;
 
@@ -64,29 +66,71 @@ export const CoursePage: React.FC = () => {
     return { totalMinutes, repeatedCount, formulaCount };
   }, [course]);
 
-  // Highlight active TOC section while scrolling
+  // Highlight active TOC section accurately on scroll (both down & up, any section height)
   useEffect(() => {
     if (filteredSections.length === 0) return;
-    setActiveSectionId(filteredSections[0].id);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSectionId(entry.target.id);
-          }
+    let rafId = 0;
+    const updateActiveOnScroll = () => {
+      rafId = 0;
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 48) {
+        setActiveSectionId(filteredSections[filteredSections.length - 1].id);
+        return;
+      }
+
+      // Trigger line right below sticky navbar + sticky cram filter bar
+      const triggerY = 185;
+      let currentId = filteredSections[0].id;
+      for (const sec of filteredSections) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          currentId = sec.id;
+        } else {
+          break;
         }
-      },
-      { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 }
-    );
+      }
+      setActiveSectionId((prev) => (prev === currentId ? prev : currentId));
+    };
 
-    for (const sec of filteredSections) {
-      const el = document.getElementById(sec.id);
-      if (el) observer.observe(el);
-    }
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActiveOnScroll);
+      }
+    };
 
-    return () => observer.disconnect();
+    updateActiveOnScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [filteredSections]);
+
+  // Keep active item visible inside the desktop sticky TOC container when scrolling
+  useEffect(() => {
+    if (!activeSectionId) return;
+    const navEl = desktopTocNavRef.current;
+    const btnEl = desktopTocButtonRefs.current[activeSectionId];
+    if (!navEl || !btnEl) return;
+
+    const navRect = navEl.getBoundingClientRect();
+    const btnRect = btnEl.getBoundingClientRect();
+    if (btnRect.top < navRect.top + 8 || btnRect.bottom > navRect.bottom - 8) {
+      const targetTop =
+        navEl.scrollTop +
+        (btnRect.top - navRect.top) -
+        navEl.clientHeight / 2 +
+        btnRect.height / 2;
+      navEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    }
+  }, [activeSectionId]);
 
   if (!course) {
     return (
@@ -147,6 +191,7 @@ export const CoursePage: React.FC = () => {
   };
 
   const scrollToSection = (id: string) => {
+    setActiveSectionId(id);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -154,22 +199,38 @@ export const CoursePage: React.FC = () => {
     }
   };
 
-  const tocList = (
-    <nav aria-label={lang === 'ar' ? 'فهرس المادة' : 'Table of Contents'} className="space-y-1.5">
+  const renderTocList = (isDesktop: boolean) => (
+    <nav
+      ref={isDesktop ? desktopTocNavRef : undefined}
+      aria-label={lang === 'ar' ? 'فهرس المادة' : 'Table of Contents'}
+      className={
+        isDesktop
+          ? 'space-y-1.5 overflow-y-auto pe-1'
+          : 'space-y-1.5'
+      }
+    >
       {course.sections.map((sec) => {
         const isVisibleInFilter = filteredSections.some((s) => s.id === sec.id);
         const isActive = activeSectionId === sec.id;
         return (
           <button
             key={sec.id}
+            ref={
+              isDesktop
+                ? (el) => {
+                    desktopTocButtonRefs.current[sec.id] = el;
+                  }
+                : undefined
+            }
             type="button"
             disabled={!isVisibleInFilter}
             onClick={() => scrollToSection(sec.id)}
+            aria-current={isActive ? 'location' : undefined}
             className={`w-full rounded-xl px-3 py-2 text-start text-xs transition-all ${
               !isVisibleInFilter
                 ? 'cursor-not-allowed opacity-40'
                 : isActive
-                  ? 'border border-shrimp-primary/50 bg-shrimp-badgeBg font-bold text-shrimp-badgeText shadow-sm'
+                  ? 'border border-shrimp-primary/60 bg-shrimp-badgeBg font-bold text-shrimp-badgeText shadow-sm'
                   : 'text-shrimp-muted hover:bg-shrimp-callout hover:text-shrimp-ink'
             }`}
           >
@@ -326,14 +387,14 @@ export const CoursePage: React.FC = () => {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
         {/* Desktop Sticky Sidebar TOC */}
         <aside className="no-print hidden lg:block">
-          <div className="sticky top-36 rounded-2xl border border-shrimp-border bg-shrimp-surface p-4 shadow-sm">
-            <div className="mb-3 flex items-center gap-2 border-b border-shrimp-border pb-2.5">
+          <div className="sticky top-36 flex max-h-[calc(100vh-10rem)] flex-col rounded-2xl border border-shrimp-border bg-shrimp-surface p-4 shadow-sm">
+            <div className="mb-3 flex shrink-0 items-center gap-2 border-b border-shrimp-border pb-2.5">
               <List className="h-4 w-4 text-shrimp-primary" />
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-shrimp-ink">
                 {lang === 'ar' ? 'محتويات المادة' : 'Table of Contents'}
               </h2>
             </div>
-            {tocList}
+            {renderTocList(true)}
           </div>
         </aside>
 
@@ -489,7 +550,7 @@ export const CoursePage: React.FC = () => {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            {tocList}
+            {renderTocList(false)}
           </div>
         </div>
       )}
