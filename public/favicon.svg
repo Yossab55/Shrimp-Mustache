@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#FFF8F3"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFE0D1" stroke-width="2"/>
+  <!-- Graduation Cap -->
+  <path d="M32 7L50 14.5L32 22L14 14.5L32 7Z" fill="#241411"/>
+  <path d="M22 18V24C22 26 26.5 28 32 28C37.5 28 42 26 42 24V18" fill="#3D221D"/>
+  <path d="M47 16V24" stroke="#FF9F68" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="47" cy="25" r="2" fill="#E8503A"/>
+  <!-- Shrimp Antennae -->
+  <path d="M24 27C17 23 12 25 10 30" stroke="#E8503A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M40 27C47 23 52 25 54 30" stroke="#E8503A" stroke-width="2" stroke-linecap="round"/>
+  <!-- Shrimp Curved Body & Tail -->
+  <path d="M20 35C20 27 25.5 23 32 23C38.5 23 44 27 44 35C44 43 38 49 32 51C26 53 21 56 17 55C19 52 20 49 23 48C20 45 20 40 20 35Z" fill="#E8503A"/>
+  <path d="M17 55L12 58L15 51L19 52L17 55Z" fill="#FF7E5F"/>
+  <path d="M23 49L19 56L25 54L26 50L23 49Z" fill="#FF7E5F"/>
+  <!-- Segment Lines -->
+  <path d="M22 41C27 43 37 43 42 41" stroke="#FFF0E8" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M24 46C28 48 35 48 39 46" stroke="#FFF0E8" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+  <!-- Cool Eyes / Glasses -->
+  <circle cx="27" cy="31.5" r="3.4" fill="#FFFFFF" stroke="#241411" stroke-width="1.5"/>
+  <circle cx="37" cy="31.5" r="3.4" fill="#FFFFFF" stroke="#241411" stroke-width="1.5"/>
+  <line x1="30.4" y1="31.5" x2="33.6" y2="31.5" stroke="#241411" stroke-width="1.5"/>
+  <circle cx="27.5" cy="31.5" r="1.4" fill="#241411"/>
+  <circle cx="37.5" cy="31.5" r="1.4" fill="#241411"/>
+  <!-- Bold Handlebar Mustache (شنب الجمبري) -->
+  <path d="M32 36.2C29.5 34.4 25.5 34.6 22.8 36.8C20.8 38.4 18.6 37.8 18.2 36C18 39.2 21.5 40.8 25.2 39.6C28.2 38.6 30.6 38.2 32 38.8C33.4 38.2 35.8 38.6 38.8 39.6C42.5 40.8 46 39.2 45.8 36C45.4 37.8 43.2 38.4 41.2 36.8C38.5 34.6 34.5 34.4 32 36.2Z" fill="#241411"/>
+</svg>

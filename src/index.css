@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-page: #FFF8F3;
+  --bg-surface: #FFFFFF;
+  --bg-callout: #FFF0E8;
+  --border-subtle: #FFE0D1;
+  --accent-primary: #E8503A;
+  --accent-primary-hover: #D13E29;
+  --accent-secondary: #FF7E5F;
+  --accent-tertiary: #FF9F68;
+  --badge-bg: #FFE4D6;
+  --badge-text: #C9351E;
+  --badge-border: #FF6B4A;
+  --ink-primary: #241411;
+  --ink-secondary: #6B4A43;
+}
+
+.dark {
+  --bg-page: #140B09;
+  --bg-surface: #1F120F;
+  --bg-callout: #291713;
+  --border-subtle: #42261F;
+  --accent-primary: #FF6E52;
+  --accent-primary-hover: #FF856D;
+  --accent-secondary: #FFA07A;
+  --accent-tertiary: #FFB38E;
+  --badge-bg: #3D1A14;
+  --badge-text: #FF9E88;
+  --badge-border: #FF6E52;
+  --ink-primary: #FDF2ED;
+  --ink-secondary: #CBA89D;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: "Plus Jakarta Sans", "Cairo", system-ui, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html[dir="rtl"] body {
+  font-family: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-arabic-display {
+  font-family: "Cairo", system-ui, sans-serif;
+}
+
+/* Always keep math & code LTR even in RTL Arabic mode */
+.katex,
+.katex-display,
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  margin: 0;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-secondary);
+}
+
+/* Print / Save PDF styles */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11pt !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-full-width {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-card {
+    background: #ffffff !important;
+    border-color: #d6c5be !important;
+    box-shadow: none !important;
+  }
+}
