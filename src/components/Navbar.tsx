@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Languages, Home } from 'lucide-react';
+import { Moon, Sun, Languages, Home, Headphones, Pause } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useLofi } from '../context/LofiContext';
 import { ShrimpMascot } from './ShrimpMascot';
 
 export const Navbar: React.FC = () => {
   const { lang, setLang, theme, toggleTheme } = useApp();
+  const { isPlaying, togglePlay } = useLofi();
   const location = useLocation();
   const isHome = location.pathname === '/';
 
@@ -79,6 +81,42 @@ export const Navbar: React.FC = () => {
               العربية
             </button>
           </div>
+
+          {/* Quick Lo-Fi Music Toggle */}
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-pressed={isPlaying}
+            aria-label={
+              isPlaying
+                ? lang === 'ar'
+                  ? 'إيقاف موسيقى Lo-Fi'
+                  : 'Stop Lo-Fi music'
+                : lang === 'ar'
+                  ? 'تشغيل موسيقى Lo-Fi للمذاكرة'
+                  : 'Play Lo-Fi study music'
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-shrimp-primary ${
+              isPlaying
+                ? 'border-shrimp-primary bg-shrimp-primary text-white shadow-sm'
+                : 'border-shrimp-border bg-shrimp-surface text-shrimp-ink hover:border-shrimp-primary hover:text-shrimp-primary'
+            }`}
+          >
+            {isPlaying ? (
+              <Pause className="h-3.5 w-3.5" />
+            ) : (
+              <Headphones className="h-3.5 w-3.5 text-shrimp-primary" />
+            )}
+            <span className="hidden sm:inline">
+              {isPlaying
+                ? lang === 'ar'
+                  ? 'إيقاف Lo-Fi'
+                  : 'Stop Lo-Fi'
+                : lang === 'ar'
+                  ? 'Lo-Fi'
+                  : 'Lo-Fi'}
+            </span>
+          </button>
 
           {/* Theme Toggle Light / Dark */}
           <button
